@@ -579,6 +579,36 @@ async function cargarProductosDesdeMongoDB() {
         datos.productos.forEach(producto => {
             const tarjeta = document.createElement("article");
             tarjeta.className = "producto";
+            tarjeta.tabIndex = 0;
+            tarjeta.setAttribute("role", "link");
+            tarjeta.setAttribute("aria-label", "Ver detalles de " + producto.nombre);
+
+            const abrirDetalle = () => {
+                try {
+                    localStorage.setItem(
+                        "customKnitsProductoDetalle",
+                        JSON.stringify(producto)
+                    );
+                    window.location.href = "detalle-producto.php";
+                } catch (error) {
+                    console.error("No se pudo abrir el detalle del producto:", error);
+                    alert("No se pudo abrir el detalle de este producto.");
+                }
+            };
+
+            tarjeta.addEventListener("click", evento => {
+                if (evento.target.closest("button")) return;
+                abrirDetalle();
+            });
+
+            tarjeta.addEventListener("keydown", evento => {
+                if (evento.key === "Enter" || evento.key === " ") {
+                    if (evento.target === tarjeta) {
+                        evento.preventDefault();
+                        abrirDetalle();
+                    }
+                }
+            });
 
             const imagenContenedor = document.createElement("div");
             imagenContenedor.className = "imagen-producto";

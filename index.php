@@ -5,7 +5,6 @@ require_once __DIR__ . '/backend/config/sesion.php';
 require_once __DIR__ . '/backend/config/csrf.php';
 
 $usuarioLogueado = isset($_SESSION['usuario']) && is_array($_SESSION['usuario']);
-
 $csrfToken = obtenerTokenCsrf();
 
 $rolUsuario = $_SESSION['rol']
@@ -65,19 +64,19 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
         <a href="#nosotros">Sobre nosotros</a>
         <a href="#contacto">Contacto</a>
 
-       <?php if ($usuarioLogueado): ?>
-          <a href="mis-pedidos.php">Mis pedidos</a>
+        <?php if ($usuarioLogueado): ?>
+            <a href="mis-pedidos.php">Mis pedidos</a>
 
             <?php if ($esAdministrador): ?>
-               <a href="admin.php" class="btn-admin">
-                   <i class="fa-solid fa-gauge-high"></i>
+                <a href="admin.php" class="btn-admin">
+                    <i class="fa-solid fa-gauge-high"></i>
                     Panel de administrador
                 </a>
             <?php endif; ?>
 
-          <a href="backend/usuarios/logout.php" class="cerrar-sesion">Cerrar sesión</a>
+            <a href="backend/usuarios/logout.php" class="cerrar-sesion">Cerrar sesión</a>
         <?php else: ?>
-          <a href="login.php">Iniciar sesión</a>
+            <a href="login.php">Iniciar sesión</a>
         <?php endif; ?>
     </nav>
 
@@ -105,179 +104,147 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
             aria-label="Abrir menú" aria-expanded="false" aria-controls="menuPrincipal">
         <i class="fa-solid fa-bars"></i>
     </button>
-
-
 </header>
 
- <section class="hero" id="inicio">
+<section class="hero" id="inicio">
+    <div class="hero-texto">
+        <p class="bienvenida">BIENVENIDO A CUSTOM KNITS</p>
 
-        <div class="hero-texto">
+        <h2>
+            Prendas <span class="texto-hilo">tejidas a mano</span>
+            <br>
+            que cuentan <span class="texto-hilo">historias</span>
+        </h2>
 
-            <p class="bienvenida">
-                BIENVENIDO A CUSTOM KNITS
-            </p>
-
-            <h2>
-                Prendas <span class="texto-hilo">tejidas a mano</span>
-                <br>
-                que cuentan <span class="texto-hilo">historias</span>
-            </h2>
-
-            <p>
-                Descubre nuestra colección de prendas y accesorios tejidos
-                con amor, diseñados para brindarte comodidad, estilo y un
-                toque único.
-            </p>
-
-            <div class="hero-botones">
-                <button class="boton-principal" onclick="verProductos()">
-                    Ver productos
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-
-                <button class="boton-secundario" onclick="solicitarPersonalizado()">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    Personalizar pedido
-                </button>
-            </div>
-        </div>
-
-        <div class="hero-imagen">
-
-            <img
-                class="hero-slide activo"
-                src="img/tejido.jpg"
-                alt="Prendas tejidas a mano">
-
-            <img
-                class="hero-slide"
-                src="img/gorro.jpg"
-                alt="Tejidos personalizados">
-
-            <video
-                class="hero-slide"
-                muted
-                playsinline
-                preload="auto">
-                <source src="img/vdtejido.mp4" type="video/mp4">
-            </video>
-
-            <div class="hero-etiqueta">
-                <i class="fa-solid fa-heart"></i>
-                100% tejido a mano · Cartagena
-            </div>
-
-        </div>
-
-        <div class="hero-borde" aria-hidden="true"></div>
-
-    </section>
-
-
-    <section class="categorias">
-
-        <div class="categoria">
-            <i class="fa-solid fa-shirt"></i>
-            <p>Suéteres</p>
-        </div>
-
-        <div class="categoria">
-            <i class="fa-solid fa-hat-cowboy"></i>
-            <p>Gorros</p>
-        </div>
-
-        <div class="categoria">
-            <i class="fa-solid fa-mitten"></i>
-            <p>Bufandas</p>
-        </div>
-
-        <div class="categoria">
-            <i class="fa-solid fa-bag-shopping"></i>
-            <p>Bolsos</p>
-        </div>
-
-        <div class="categoria">
-            <i class="fa-solid fa-child-reaching"></i>
-            <p>Ropa para bebé</p>
-        </div>
-
-        <div class="categoria">
-            <i class="fa-solid fa-gift"></i>
-            <p>Personalizados</p>
-        </div>
-
-    </section>
-
-
-    <section class="productos" id="productos">
-
-        <div class="titulo-seccion">
-            <span></span>
-            <h2>Productos destacados</h2>
-            <span></span>
-        </div>
-
-        <p class="subtitulo">
-            Diseños únicos, hechos para ti
+        <p>
+            Descubre nuestra colección de prendas y accesorios tejidos
+            con amor, diseñados para brindarte comodidad, estilo y un
+            toque único.
         </p>
 
-        <div class="productos-grid" id="productosGrid">
-            <p>Cargando productos...</p>
-        </div>
-
-    </section>
-
-
-    <section class="personalizacion" id="personalizados">
-
-        <div class="personalizacion-texto">
-
-            <p>HAZLO ÚNICO</p>
-
-            <h2>Personaliza tu pedido</h2>
-
-            <p>
-                Elige colores, diseños y tallas.
-                Creamos la prenda perfecta según tus gustos y necesidades.
-            </p>
-
-            <button onclick="solicitarPersonalizado()">
-                Solicitar personalizado
+        <div class="hero-botones">
+            <button class="boton-principal" onclick="verProductos()">
+                Ver productos
                 <i class="fa-solid fa-arrow-right"></i>
             </button>
 
+            <button class="boton-secundario" onclick="solicitarPersonalizado()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                Personalizar pedido
+            </button>
         </div>
+    </div>
 
-        <div class="personalizacion-imagenes">
+    <div class="hero-imagen">
+        <img class="hero-slide activo"
+             src="img/tejido.jpg"
+             alt="Prendas tejidas a mano">
 
-            <img src="img/personalizado.png" alt="Tejido personalizado">
-            <img src="img/personal.png" alt="Productos tejidos">
+        <img class="hero-slide"
+             src="img/gorro.jpg"
+             alt="Tejidos personalizados">
 
+        <video class="hero-slide" muted playsinline preload="auto">
+            <source src="img/vdtejido.mp4" type="video/mp4">
+        </video>
+
+        <div class="hero-etiqueta">
+            <i class="fa-solid fa-heart"></i>
+            100% tejido a mano · Cartagena
         </div>
+    </div>
 
-    </section>
+    <div class="hero-borde" aria-hidden="true"></div>
+</section>
 
+<section class="categorias">
+    <div class="categoria">
+        <i class="fa-solid fa-shirt"></i>
+        <p>Suéteres</p>
+    </div>
 
-    <section class="sobre-nosotros" id="nosotros">
+    <div class="categoria">
+        <i class="fa-solid fa-hat-cowboy"></i>
+        <p>Gorros</p>
+    </div>
 
-        <div class="titulo-seccion">
-            <span></span>
-            <h2>Sobre nosotros</h2>
-            <span></span>
-        </div>
+    <div class="categoria">
+        <i class="fa-solid fa-mitten"></i>
+        <p>Bufandas</p>
+    </div>
+
+    <div class="categoria">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <p>Bolsos</p>
+    </div>
+
+    <div class="categoria">
+        <i class="fa-solid fa-child-reaching"></i>
+        <p>Ropa para bebé</p>
+    </div>
+
+    <div class="categoria">
+        <i class="fa-solid fa-gift"></i>
+        <p>Personalizados</p>
+    </div>
+</section>
+
+<section class="productos" id="productos">
+    <div class="titulo-seccion">
+        <span></span>
+        <h2>Productos destacados</h2>
+        <span></span>
+    </div>
+
+    <p class="subtitulo">Diseños únicos, hechos para ti</p>
+
+    <div class="productos-grid" id="productosGrid">
+        <p>Cargando productos...</p>
+    </div>
+</section>
+
+<!-- Personalización: el video funciona como fondo y el texto queda encima. -->
+<section class="personalizacion" id="personalizados">
+    <div class="personalizacion-fondo-video" aria-hidden="true">
+        <video autoplay muted loop playsinline preload="metadata">
+            <!-- Reemplaza este archivo por el video que elijas más adelante. -->
+            <source src="img/video-personalizados.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div class="personalizacion-texto">
+        <p>HAZLO ÚNICO</p>
+
+        <h2>Personaliza tu pedido</h2>
 
         <p>
-            En Custom Knits tejemos cada prenda a mano, con cariño y atención
-            al detalle. Desde Cartagena creamos piezas únicas, pensadas para
-            ti y hechas a tu medida.
+            Elige colores, diseños y tallas.
+            Creamos la prenda perfecta según tus gustos y necesidades.
         </p>
 
-   </section>
+        <button type="button" onclick="solicitarPersonalizado()">
+            Solicitar personalizado
+            <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+</section>
 
+<section class="sobre-nosotros" id="nosotros">
+    <div class="titulo-seccion">
+        <span></span>
+        <h2>Sobre nosotros</h2>
+        <span></span>
+    </div>
+
+    <p>
+        En Custom Knits tejemos cada prenda a mano, con cariño y atención
+        al detalle. Desde Cartagena creamos piezas únicas, pensadas para
+        ti y hechas a tu medida.
+    </p>
+</section>
 
 <footer id="contacto">
     <div class="footer-contenido">
-
         <div class="footer-logo">
             <img src="img/logo.jpg" alt="Logo Custom Knits">
             <h2>Custom Knits</h2>
@@ -305,7 +272,7 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
 
             <div class="suscripcion">
                 <input type="email" placeholder="Tu correo electrónico">
-                <button>Suscribirme</button>
+                <button type="button">Suscribirme</button>
             </div>
         </div>
     </div>
@@ -316,6 +283,5 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
 </footer>
 
 <script src="frontend/js/script.js"></script>
-
 </body>
 </html>
