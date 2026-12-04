@@ -4,13 +4,17 @@ declare(strict_types=1);
 require_once __DIR__ . '/backend/config/sesion.php';
 require_once __DIR__ . '/backend/config/csrf.php';
 
-$usuarioLogueado = isset($_SESSION['usuario']) && is_array($_SESSION['usuario']);
+if (!isset($_SESSION['usuario']) || !is_array($_SESSION['usuario'])) {
+    header('Location: login.php');
+    exit;
+}
+
 $csrfToken = obtenerTokenCsrf();
 
 $rolUsuario = $_SESSION['rol']
     ?? ($_SESSION['usuario']['rol'] ?? 'cliente');
 
-$esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
+$esAdministrador = $rolUsuario === 'admin';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -48,7 +52,9 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
 </head>
 
 <body>
+
 <header class="header">
+
     <div class="logo">
         <img src="img/logo.jpg" alt="Logo Custom Knits">
         <div>
@@ -57,38 +63,27 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
         </div>
     </div>
 
-    <nav class="menu" id="menuPrincipal">
+    <nav class="menu">
         <a href="#inicio" class="activo">Inicio</a>
         <a href="#productos">Productos</a>
         <a href="#personalizados">Personalizados</a>
         <a href="#nosotros">Sobre nosotros</a>
         <a href="#contacto">Contacto</a>
+        <a href="mis-pedidos.php">Mis pedidos</a>
 
-        <?php if ($usuarioLogueado): ?>
-            <a href="mis-pedidos.php">Mis pedidos</a>
-
-            <?php if ($esAdministrador): ?>
-                <a href="admin.php" class="btn-admin">
-                    <i class="fa-solid fa-gauge-high"></i>
-                    Panel de administrador
-                </a>
-            <?php endif; ?>
-
-            <a href="backend/usuarios/logout.php" class="cerrar-sesion">Cerrar sesión</a>
-        <?php else: ?>
-            <a href="login.php">Iniciar sesión</a>
+        <?php if ($esAdministrador): ?>
+            <a href="admin.php" class="btn-admin">
+                <i class="fa-solid fa-gauge-high"></i>
+                Panel de administrador
+            </a>
         <?php endif; ?>
     </nav>
 
-    <div class="menu-fondo" id="menuFondo"></div>
+    <a href="backend/usuarios/logout.php">Cerrar sesión</a>
 
     <div class="iconos">
-        <button class="icono-btn" type="button" aria-label="Buscar">
-            <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
-        <button class="icono-btn" type="button" aria-label="Mi cuenta">
-            <i class="fa-regular fa-user"></i>
-        </button>
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <i class="fa-regular fa-user"></i>
 
         <div class="carrito"
              onclick="abrirCarrito()"
@@ -100,21 +95,13 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
         </div>
     </div>
 
-    <button class="menu-toggle" id="menuToggle" type="button"
-            aria-label="Abrir menú" aria-expanded="false" aria-controls="menuPrincipal">
-        <i class="fa-solid fa-bars"></i>
-    </button>
 </header>
 
 <section class="hero" id="inicio">
     <div class="hero-texto">
         <p class="bienvenida">BIENVENIDO A CUSTOM KNITS</p>
 
-        <h2>
-            Prendas <span class="texto-hilo">tejidas a mano</span>
-            <br>
-            que cuentan <span class="texto-hilo">historias</span>
-        </h2>
+        <h2>Prendas tejidas a mano<br>que cuentan historias</h2>
 
         <p>
             Descubre nuestra colección de prendas y accesorios tejidos
@@ -122,17 +109,10 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
             toque único.
         </p>
 
-        <div class="hero-botones">
-            <button class="boton-principal" onclick="verProductos()">
-                Ver productos
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
-
-            <button class="boton-secundario" onclick="solicitarPersonalizado()">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                Personalizar pedido
-            </button>
-        </div>
+        <button onclick="verProductos()">
+            Ver productos
+            <i class="fa-solid fa-arrow-right"></i>
+        </button>
     </div>
 
     <div class="hero-imagen">
@@ -147,14 +127,7 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
         <video class="hero-slide" muted playsinline preload="auto">
             <source src="img/vdtejido.mp4" type="video/mp4">
         </video>
-
-        <div class="hero-etiqueta">
-            <i class="fa-solid fa-heart"></i>
-            100% tejido a mano · Cartagena
-        </div>
     </div>
-
-    <div class="hero-borde" aria-hidden="true"></div>
 </section>
 
 <section class="categorias">
@@ -200,19 +173,50 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
 
     <div class="productos-grid" id="productosGrid">
         <p>Cargando productos...</p>
+
+        <article class="producto">
+            <div class="imagen-producto">
+                <img src="img/monedero.jpg" alt="Monedero tejido">
+                <button class="favorito">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+            </div>
+
+            <div class="info-producto">
+                <h3>Monedero tejido</h3>
+                <p class="precio">$45.000</p>
+
+                <button onclick="agregarCarrito('monedero tejido')">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Agregar al carrito
+                </button>
+            </div>
+        </article>
+
+        <article class="producto">
+            <div class="imagen-producto">
+                <img src="img/vestido.jpg" alt="Vestido tejido">
+                <button class="favorito">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+            </div>
+
+            <div class="info-producto">
+                <h3>Vestido tejido</h3>
+                <p class="precio">$200.000</p>
+
+                <button onclick="agregarCarrito('Vestido tejido')">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Agregar al carrito
+                </button>
+            </div>
+        </article>
     </div>
 </section>
 
 <section class="personalizacion" id="personalizados">
-    <div class="personalizacion-fondo-video" aria-hidden="true">
-        <video autoplay muted loop playsinline preload="metadata">
-            <source src="img/vdtejido.mp4" type="video/mp4">
-        </video>
-    </div>
-
     <div class="personalizacion-texto">
         <p>HAZLO ÚNICO</p>
-
         <h2>Personaliza tu pedido</h2>
 
         <p>
@@ -220,10 +224,15 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
             Creamos la prenda perfecta según tus gustos y necesidades.
         </p>
 
-        <button type="button" onclick="solicitarPersonalizado()">
+        <button onclick="solicitarPersonalizado()">
             Solicitar personalizado
             <i class="fa-solid fa-arrow-right"></i>
         </button>
+    </div>
+
+    <div class="personalizacion-imagenes">
+        <img src="img/personalizado.png" alt="Tejido personalizado">
+        <img src="img/personal.png" alt="Productos tejidos">
     </div>
 </section>
 
@@ -243,6 +252,7 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
 
 <footer id="contacto">
     <div class="footer-contenido">
+
         <div class="footer-logo">
             <img src="img/logo.jpg" alt="Logo Custom Knits">
             <h2>Custom Knits</h2>
@@ -270,7 +280,7 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
 
             <div class="suscripcion">
                 <input type="email" placeholder="Tu correo electrónico">
-                <button type="button">Suscribirme</button>
+                <button>Suscribirme</button>
             </div>
         </div>
     </div>
@@ -281,5 +291,6 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
 </footer>
 
 <script src="frontend/js/script.js"></script>
+
 </body>
 </html>

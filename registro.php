@@ -9,7 +9,7 @@
 
     <meta name="description" content="Crea tu cuenta en Custom Knits y descubre prendas hechas para ti.">
 
-    <link rel="stylesheet" href="frontend/css/registro.css?v=2">
+      <link rel="stylesheet" href="frontend/css/registro.css?v=2">
     <script src="frontend/js/registro.js" defer></script>
 </head>
 

@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             boton.textContent = "Sesión iniciada";
 
-            
+
             window.setTimeout(() => {
             const parametros = new URLSearchParams(window.location.search);
             const destino = parametros.get("redirect");

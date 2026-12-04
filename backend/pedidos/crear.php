@@ -21,11 +21,10 @@ try {
             'mensaje' => 'Método no permitido.'
         ]);
     }
- $usuario = exigirUsuarioAutenticado();
 
-
-
- exigirTokenCsrf();
+    // Solo los usuarios con sesión pueden crear pedidos.
+    $usuario = exigirUsuarioAutenticado();
+exigirTokenCsrf();
     require_once __DIR__ . '/../conexion_mongodb.php';
 
     $entrada = json_decode(

@@ -1,3 +1,4 @@
+
 "use strict";
 
 const CLAVE_CARRITO = "customKnitsCarrito";
@@ -6,9 +7,8 @@ const PRECIOS = {
     "monedero tejido": 45000,
     "vestido tejido": 200000,
     "gorro tejido": 25000,
-    "mochila tejida": 125000
+    "mochila tejido": 125000
 };
-
 const IMAGENES = {
     "monedero tejido": "img/Monedero.jpg",
     "vestido tejido": "img/Vestido.jpg",
@@ -18,22 +18,44 @@ const IMAGENES = {
 
 let carrito = cargarCarrito();
 
+
 function cargarCarrito() {
     try {
-        const datos = JSON.parse(localStorage.getItem(CLAVE_CARRITO) || "[]");
+        const datos = JSON.parse(
+            localStorage.getItem(CLAVE_CARRITO) || "[]"
+        );
+
         if (!Array.isArray(datos)) return [];
 
-        return datos.filter(p =>
-            p &&
-            typeof p.nombre === "string" &&
-            Number.isFinite(p.precio) &&
-            Number.isInteger(p.cantidad) &&
-            p.cantidad > 0
-        );
+        const CODIGOS_PRODUCTOS = {
+            "monedero tejido": "monedero-tejido",
+            "vestido tejido": "vestido-tejido",
+            "gorro tejido": "gorro-tejido",
+            "mochila tejida": "mochila-tejida",
+            "mochila tejido": "mochila-tejida"
+        };
+
+        return datos
+            .filter(p =>
+                p &&
+                typeof p.nombre === "string" &&
+                Number.isFinite(p.precio) &&
+                Number.isInteger(p.cantidad) &&
+                p.cantidad > 0
+            )
+            .map(p => ({
+                ...p,
+                codigo: CODIGOS_PRODUCTOS[
+                    p.nombre.trim().toLowerCase()
+                ] || p.codigo
+            }))
+            .filter(p => typeof p.codigo === "string");
     } catch (error) {
+        console.error("Error cargando el carrito:", error);
         return [];
     }
 }
+
 
 function guardarCarrito() {
     try {
@@ -51,34 +73,6 @@ function formatoPrecio(valor) {
     }).format(valor);
 }
 
-let tokenCsrf = "";
-
-async function haySesion() {
-    try {
-        const respuesta = await fetch(
-            "backend/usuarios/estado_sesion.php",
-            {
-                credentials: "same-origin",
-                cache: "no-store"
-            }
-        );
-
-        if (!respuesta.ok) {
-            return false;
-        }
-
-        const datos = await respuesta.json();
-
-        tokenCsrf = datos.csrf_token || "";
-
-        return datos.logueado === true;
-
-    } catch (error) {
-        console.error("Error verificando la sesión:", error);
-        return false;
-    }
-}
-
 function actualizarContador() {
     const contador = document.getElementById("contador");
 
@@ -90,7 +84,7 @@ function actualizarContador() {
     }
 }
 
-function agregarCarrito(producto, precio) {
+function agregarCarrito(producto, precio, codigoProducto = null) {
     if (typeof producto !== "string" || !producto.trim()) {
         alert("No se pudo identificar el producto.");
         return;
@@ -112,15 +106,34 @@ function agregarCarrito(producto, precio) {
         p => p.nombre.toLowerCase() === clave
     );
 
-    if (existente) {
-        existente.cantidad++;
-    } else {
-        carrito.push({
-            nombre: nombre,
-            precio: precioFinal,
-            cantidad: 1
-        });
-    }
+  const CODIGOS_PRODUCTOS = {
+    "monedero tejido": "monedero-tejido",
+    "vestido tejido": "vestido-tejido",
+    "gorro tejido": "gorro-tejido",
+    "mochila tejida": "mochila-tejida",
+    "mochila tejido": "mochila-tejida"
+};
+
+const codigo = codigoProducto || CODIGOS_PRODUCTOS[clave];
+
+if (!codigo) {
+    alert("No se pudo identificar el código del producto.");
+    return;
+}
+
+
+if (existente) {
+    existente.codigo = codigo;
+    existente.cantidad++;
+} else {
+    carrito.push({
+        codigo: codigo,
+        nombre: nombre,
+        precio: precioFinal,
+        cantidad: 1
+    });
+}
+
 
     guardarCarrito();
     actualizarContador();
@@ -161,7 +174,6 @@ function mostrarAviso(texto) {
     }, 2200);
 }
 
-
 function crearVentanaCarrito() {
     if (document.getElementById("ventanaCarrito")) return;
 
@@ -182,11 +194,8 @@ function crearVentanaCarrito() {
                     Tu carrito
                 </h2>
 
-                <button id="cerrarCarrito"
-                        type="button"
-                        aria-label="Cerrar carrito">
-                    &times;
-                </button>
+                <button id="cerrarCarrito" type="button"
+                        aria-label="Cerrar carrito">&times;</button>
             </div>
 
             <div id="listaCarrito"></div>
@@ -211,7 +220,6 @@ function crearVentanaCarrito() {
                         class="carrito-boton carrito-boton-seguir"
                         type="button">
                     Seguir comprando
-                    <i class="fa-solid fa-arrow-right"></i>
                 </button>
 
                 <button id="finalizarCompra"
@@ -226,59 +234,36 @@ function crearVentanaCarrito() {
 
     document.body.appendChild(ventana);
 
-    document.getElementById("cerrarCarrito").addEventListener(
-        "click", cerrarVentanaCarrito
-    );
+    document.getElementById("cerrarCarrito")
+        .addEventListener("click", cerrarVentanaCarrito);
 
-    document.getElementById("seguirComprando").addEventListener(
-        "click", cerrarVentanaCarrito
-    );
-
+    document.getElementById("seguirComprando")
+        .addEventListener("click", cerrarVentanaCarrito);
 
     document.getElementById("finalizarCompra")
-        .addEventListener("click", async () => {
+        .addEventListener("click", finalizarCompra);
+
+    ventana.addEventListener("click", evento => {
+        if (evento.target === ventana) cerrarVentanaCarrito();
+    });
+
+    document.getElementById("vaciarCarrito")
+        .addEventListener("click", () => {
             if (carrito.length === 0) {
-                alert("Tu carrito está vacío.");
+                alert("Tu carrito ya está vacío.");
                 return;
             }
 
-            if (await haySesion()) {
-                window.location.href = "finalizar-compra.php";
-            } else {
-                const irALogin = confirm(
-                    "Inicia sesión para finalizar tu compra. " +
-                    "Tu carrito se conservará.\n\n" +
-                    "¿Quieres ir a iniciar sesión ahora?"
-                );
-
-                if (irALogin) {
-                    window.location.href = "login.php?redirect=finalizar-compra.php";
-                }
+            if (confirm("¿Seguro que deseas vaciar el carrito?")) {
+                carrito = [];
+                guardarCarrito();
+                actualizarContador();
+                renderizarCarrito();
             }
         });
 
-    ventana.addEventListener("click", evento => {
-        if (evento.target === ventana) {
-            cerrarVentanaCarrito();
-        }
-    });
-
-    document.getElementById("vaciarCarrito").addEventListener("click", () => {
-        if (carrito.length === 0) {
-            alert("Tu carrito ya está vacío.");
-            return;
-        }
-
-        if (confirm("¿Seguro que deseas vaciar el carrito?")) {
-            carrito = [];
-            guardarCarrito();
-            actualizarContador();
-            renderizarCarrito();
-        }
-    });
-
-    document.getElementById("listaCarrito").addEventListener(
-        "click", evento => {
+    document.getElementById("listaCarrito")
+        .addEventListener("click", evento => {
             const boton = evento.target.closest("button[data-accion]");
             if (!boton) return;
 
@@ -302,11 +287,8 @@ function crearVentanaCarrito() {
             guardarCarrito();
             actualizarContador();
             renderizarCarrito();
-        }
-    );
+        });
 }
-
-
 function cerrarVentanaCarrito() {
     const ventana = document.getElementById("ventanaCarrito");
     if (ventana) ventana.style.display = "none";
@@ -318,7 +300,6 @@ function abrirCarrito() {
 
     document.getElementById("ventanaCarrito").style.display = "flex";
 }
-
 
 function renderizarCarrito() {
     const lista = document.getElementById("listaCarrito");
@@ -345,14 +326,12 @@ function renderizarCarrito() {
         const fila = document.createElement("div");
         fila.className = "carrito-producto";
 
-        const informacion = document.createElement("div");
-        informacion.className = "carrito-producto-info";
-
         const detalle = document.createElement("div");
         detalle.className = "carrito-producto-detalle";
 
-
-        const rutaImagen = IMAGENES[producto.nombre.trim().toLowerCase()];
+        const rutaImagen = IMAGENES[
+            producto.nombre.trim().toLowerCase()
+        ];
 
         if (rutaImagen) {
             const imagen = document.createElement("img");
@@ -362,18 +341,23 @@ function renderizarCarrito() {
             detalle.appendChild(imagen);
         }
 
+        const informacion = document.createElement("div");
+        informacion.className = "carrito-producto-info";
+
         const nombre = document.createElement("strong");
         nombre.className = "carrito-producto-nombre";
         nombre.textContent = producto.nombre;
 
         const precio = document.createElement("p");
         precio.className = "carrito-producto-precio";
-        precio.textContent = formatoPrecio(producto.precio) + " por unidad";
+        precio.textContent =
+            formatoPrecio(producto.precio) + " por unidad";
 
         const subtotal = document.createElement("p");
         subtotal.className = "carrito-producto-subtotal";
         subtotal.textContent =
-            "Subtotal: " + formatoPrecio(producto.precio * producto.cantidad);
+            "Subtotal: " +
+            formatoPrecio(producto.precio * producto.cantidad);
 
         informacion.append(nombre, precio, subtotal);
         detalle.appendChild(informacion);
@@ -389,42 +373,40 @@ function renderizarCarrito() {
         botonRestar.textContent = "−";
         botonRestar.dataset.accion = "restar";
         botonRestar.dataset.indice = indice;
-        botonRestar.setAttribute("aria-label", "Disminuir cantidad");
+        botonRestar.setAttribute("aria-label", "Restar cantidad");
 
-        const numeroCantidad = document.createElement("span");
-        numeroCantidad.textContent = producto.cantidad;
+        const numero = document.createElement("span");
+        numero.textContent = producto.cantidad;
 
         const botonSumar = document.createElement("button");
         botonSumar.type = "button";
         botonSumar.textContent = "+";
         botonSumar.dataset.accion = "sumar";
         botonSumar.dataset.indice = indice;
-        botonSumar.setAttribute("aria-label", "Aumentar cantidad");
+        botonSumar.setAttribute("aria-label", "Sumar cantidad");
 
-        cantidad.append(botonRestar, numeroCantidad, botonSumar);
+        cantidad.append(botonRestar, numero, botonSumar);
 
-        const botonEliminar = document.createElement("button");
-        botonEliminar.type = "button";
-        botonEliminar.className = "carrito-eliminar";
-        botonEliminar.dataset.accion = "eliminar";
-        botonEliminar.dataset.indice = indice;
-        botonEliminar.innerHTML =
-            '<i class="fa-regular fa-trash-can"></i> Eliminar';
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "carrito-eliminar";
+        eliminar.textContent = "Eliminar";
+        eliminar.dataset.accion = "eliminar";
+        eliminar.dataset.indice = indice;
 
-        controles.append(cantidad, botonEliminar);
+        controles.append(cantidad, eliminar);
         fila.append(detalle, controles);
         lista.appendChild(fila);
     });
 
     const total = carrito.reduce(
-        (suma, producto) => suma + producto.precio * producto.cantidad,
+        (suma, producto) =>
+            suma + producto.precio * producto.cantidad,
         0
     );
 
     totalElemento.textContent = "Total: " + formatoPrecio(total);
 }
-
-
 function obtenerCarrito() {
     return carrito.map(producto => ({ ...producto }));
 }
@@ -434,6 +416,66 @@ function calcularTotalCarrito() {
         (total, producto) => total + producto.precio * producto.cantidad,
         0
     );
+}
+
+async function finalizarCompra() {
+    if (carrito.length === 0) {
+        alert("Tu carrito está vacío.");
+        return;
+    }
+
+    const confirmar = confirm(
+        "¿Deseas registrar el pedido por " +
+        formatoPrecio(calcularTotalCarrito()) + "?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+   const csrfToken = document
+    .querySelector('meta[name="csrf-token"]')
+    ?.getAttribute("content");
+
+if (!csrfToken) {
+    alert("No se pudo validar la seguridad. Recarga la página.");
+    return;
+}
+
+const respuesta = await fetch("backend/pedidos/crear.php", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": csrfToken
+    },
+    body: JSON.stringify({
+        productos: carrito.map(producto => ({
+            codigo: producto.codigo,
+            cantidad: producto.cantidad
+        }))
+    })
+});
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok || !datos.ok) {
+            alert(datos.mensaje || "No se pudo registrar el pedido.");
+            return;
+        }
+
+        alert(
+            "¡Pedido registrado correctamente!\n" +
+            "Número: " + datos.pedido_id + "\n" +
+            "Total: " + formatoPrecio(datos.total)
+        );
+
+        vaciarCarrito();
+        cerrarVentanaCarrito();
+
+    } catch (error) {
+        console.error("Error registrando el pedido:", error);
+        alert("No se pudo conectar con el servidor. Inténtalo de nuevo.");
+    }
 }
 
 function vaciarCarrito() {
@@ -461,9 +503,8 @@ function solicitarPersonalizado() {
     );
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    actualizarContador();
 
+document.addEventListener("DOMContentLoaded", () => {
     const slides = document.querySelectorAll(
         ".hero-imagen .hero-slide"
     );
@@ -484,6 +525,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function mostrarSlide(indice) {
         limpiarTemporizador();
+
         slides.forEach(slide => {
             slide.classList.remove("activo");
 
@@ -579,36 +621,6 @@ async function cargarProductosDesdeMongoDB() {
         datos.productos.forEach(producto => {
             const tarjeta = document.createElement("article");
             tarjeta.className = "producto";
-            tarjeta.tabIndex = 0;
-            tarjeta.setAttribute("role", "link");
-            tarjeta.setAttribute("aria-label", "Ver detalles de " + producto.nombre);
-
-            const abrirDetalle = () => {
-                try {
-                    localStorage.setItem(
-                        "customKnitsProductoDetalle",
-                        JSON.stringify(producto)
-                    );
-                    window.location.href = "detalle-producto.php";
-                } catch (error) {
-                    console.error("No se pudo abrir el detalle del producto:", error);
-                    alert("No se pudo abrir el detalle de este producto.");
-                }
-            };
-
-            tarjeta.addEventListener("click", evento => {
-                if (evento.target.closest("button")) return;
-                abrirDetalle();
-            });
-
-            tarjeta.addEventListener("keydown", evento => {
-                if (evento.key === "Enter" || evento.key === " ") {
-                    if (evento.target === tarjeta) {
-                        evento.preventDefault();
-                        abrirDetalle();
-                    }
-                }
-            });
 
             const imagenContenedor = document.createElement("div");
             imagenContenedor.className = "imagen-producto";
@@ -644,7 +656,11 @@ async function cargarProductosDesdeMongoDB() {
                 '<i class="fa-solid fa-cart-shopping"></i> Agregar al carrito';
 
             boton.addEventListener("click", () => {
-                agregarCarrito(producto.nombre, Number(producto.precio));
+                agregarCarrito(
+                    producto.nombre,
+                    Number(producto.precio),
+                    producto.codigo
+                );
             });
 
             informacion.append(nombre, precio, boton);
@@ -660,126 +676,3 @@ async function cargarProductosDesdeMongoDB() {
 }
 
 document.addEventListener("DOMContentLoaded", cargarProductosDesdeMongoDB);
-
-
-/* ==========================================
-   MENÚ HAMBURGUESA — CUSTOM KNITS
-   ========================================== */
-
-const menuToggle = document.getElementById("menuToggle");
-const menuPrincipal = document.getElementById("menuPrincipal");
-const menuFondo = document.getElementById("menuFondo");
-
-if (menuToggle && menuPrincipal) {
-
-    const iconoMenu = menuToggle.querySelector("i");
-    let ultimoElementoEnfocado = null;
-
-    const estaEnMovil = () => window.innerWidth <= 1100;
-
-    function actualizarIcono(abierto) {
-        if (iconoMenu) {
-            iconoMenu.className = abierto
-                ? "fa-solid fa-xmark"
-                : "fa-solid fa-bars";
-        }
-
-        menuToggle.setAttribute(
-            "aria-label",
-            abierto ? "Cerrar menú" : "Abrir menú"
-        );
-
-        menuToggle.setAttribute(
-            "aria-expanded",
-            String(abierto)
-        );
-    }
-
-    function abrirMenu() {
-        if (!estaEnMovil()) return;
-
-        ultimoElementoEnfocado = document.activeElement;
-
-        menuPrincipal.classList.add("abierto");
-        document.body.classList.add("menu-abierto");
-
-        actualizarIcono(true);
-
-        if (menuFondo) {
-            menuFondo.setAttribute("aria-hidden", "false");
-        }
-
-        const primerEnlace = menuPrincipal.querySelector("a");
-
-        if (primerEnlace) {
-            primerEnlace.focus();
-        }
-    }
-
-    function cerrarMenu() {
-        menuPrincipal.classList.remove("abierto");
-        document.body.classList.remove("menu-abierto");
-
-        actualizarIcono(false);
-
-        if (menuFondo) {
-            menuFondo.setAttribute("aria-hidden", "true");
-        }
-
-        if (
-            ultimoElementoEnfocado &&
-            typeof ultimoElementoEnfocado.focus === "function"
-        ) {
-            ultimoElementoEnfocado.focus();
-        }
-    }
-
-    menuToggle.addEventListener("click", () => {
-        const abierto = menuPrincipal.classList.contains("abierto");
-
-        if (abierto) {
-            cerrarMenu();
-        } else {
-            abrirMenu();
-        }
-    });
-
-    // Cerrar al seleccionar una opción
-    menuPrincipal.querySelectorAll("a").forEach(enlace => {
-        enlace.addEventListener("click", () => {
-            if (estaEnMovil()) {
-                cerrarMenu();
-            }
-        });
-    });
-
-    // Cerrar al tocar el fondo
-    if (menuFondo) {
-        menuFondo.addEventListener("click", cerrarMenu);
-    }
-
-    // Cerrar con Escape
-    document.addEventListener("keydown", evento => {
-        if (
-            evento.key === "Escape" &&
-            menuPrincipal.classList.contains("abierto")
-        ) {
-            cerrarMenu();
-            menuToggle.focus();
-        }
-    });
-
-    // Cerrar al volver a escritorio
-    window.addEventListener("resize", () => {
-        if (!estaEnMovil()) {
-            cerrarMenu();
-        }
-    });
-
-    // Estado inicial
-    actualizarIcono(false);
-
-    if (menuFondo) {
-        menuFondo.setAttribute("aria-hidden", "true");
-    }
-}
