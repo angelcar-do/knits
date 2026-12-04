@@ -203,12 +203,10 @@ $esAdministrador = $usuarioLogueado && $rolUsuario === 'admin';
     </div>
 </section>
 
-<!-- Personalización: el video funciona como fondo y el texto queda encima. -->
 <section class="personalizacion" id="personalizados">
     <div class="personalizacion-fondo-video" aria-hidden="true">
         <video autoplay muted loop playsinline preload="metadata">
-            <!-- Reemplaza este archivo por el video que elijas más adelante. -->
-            <source src="img/video-personalizados.mp4" type="video/mp4">
+            <source src="img/vdtejido.mp4" type="video/mp4">
         </video>
     </div>
 
