@@ -1,7 +1,5 @@
-
-# Archivos privados de Custom Knits
-/backend/config.local.php
-/backend/ca.pem
-/.env
-/.env.*
-!/.env.example
+.env
+.venv/
+__pycache__/
+*.py[cod]
+instance/
