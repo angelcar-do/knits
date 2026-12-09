@@ -214,9 +214,28 @@ $esAdministrador = $rolUsuario === 'admin';
     </div>
 </section>
 
+
 <section class="personalizacion" id="personalizados">
+
+    <!-- Video de fondo -->
+    <video class="personalizacion-video"
+           autoplay
+           muted
+           loop
+           playsinline
+           preload="metadata">
+        <source src="img/vdtejido.jpg" type="video/mp4">
+        Tu navegador no admite videos.
+    </video>
+
+    <!-- Capa oscura -->
+    <div class="personalizacion-overlay"></div>
+
+    <!-- Contenido centrado -->
     <div class="personalizacion-texto">
-        <p>HAZLO ÚNICO</p>
+
+        <p class="personalizacion-etiqueta">HAZLO ÚNICO</p>
+
         <h2>Personaliza tu pedido</h2>
 
         <p>
@@ -228,12 +247,9 @@ $esAdministrador = $rolUsuario === 'admin';
             Solicitar personalizado
             <i class="fa-solid fa-arrow-right"></i>
         </button>
+
     </div>
 
-    <div class="personalizacion-imagenes">
-        <img src="img/personalizado.png" alt="Tejido personalizado">
-        <img src="img/personal.png" alt="Productos tejidos">
-    </div>
 </section>
 
 <section class="sobre-nosotros" id="nosotros">

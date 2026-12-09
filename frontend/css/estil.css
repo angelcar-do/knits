@@ -1500,3 +1500,138 @@ footer a:hover {
     gap: 16px;
 }
 
+
+/* ========================================
+   PERSONALIZAR PEDIDO - VIDEO DE FONDO
+======================================== */
+
+.personalizacion {
+    position: relative;
+    min-height: 430px;
+    padding: 70px 8%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    isolation: isolate;
+    background: #30243A;
+}
+
+/* Video de fondo */
+
+.personalizacion-video {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    z-index: -2;
+}
+
+/* Capa oscura sobre el video */
+
+.personalizacion::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: rgba(25, 15, 32, 0.58);
+    z-index: -1;
+}
+
+/* Contenido */
+
+.personalizacion-texto {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 750px;
+    margin: auto;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+    color: #FFFFFF;
+}
+
+/* Etiqueta superior */
+
+.personalizacion-texto .personalizacion-etiqueta {
+    margin-bottom: 12px;
+
+    color: #D9B5F5;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+/* Título */
+
+.personalizacion h2 {
+    margin: 0 0 18px;
+
+    color: #FFFFFF;
+    font-family: "DM Serif Display", serif;
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: normal;
+    line-height: 1.2;
+}
+
+/* Descripción */
+
+.personalizacion-texto > p:not(.personalizacion-etiqueta) {
+    max-width: 550px;
+    margin-bottom: 28px;
+
+    color: #FFFFFF;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* Botón */
+
+.personalizacion button {
+    padding: 16px 27px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    background: var(--color-principal);
+    color: #FFFFFF;
+
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.personalizacion button:hover {
+    background: var(--color-principal-oscuro);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* Adaptación para celulares */
+
+@media (max-width: 600px) {
+    .personalizacion {
+        min-height: 380px;
+        padding: 55px 7%;
+    }
+
+    .personalizacion h2 {
+        font-size: 32px;
+    }
+
+    .personalizacion-texto > p:not(.personalizacion-etiqueta) {
+        font-size: 12px;
+    }
+}
